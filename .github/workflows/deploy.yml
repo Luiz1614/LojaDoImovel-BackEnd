@@ -17,7 +17,7 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
+            set -e
             cd ~/apps/api
             git pull
-            docker compose build --pull missing
-            docker compose up -d
+            docker compose up -d --build
