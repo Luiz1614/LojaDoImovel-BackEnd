@@ -1,0 +1,21 @@
+# Configuração do scripts/backup.sh.
+#
+# Na VPS, copie para /etc/lojadoimovel-backup.conf e ajuste os valores:
+#   cp /home/deploy/apps/api/scripts/backup.conf.example /etc/lojadoimovel-backup.conf
+#   chmod 600 /etc/lojadoimovel-backup.conf
+#   nano /etc/lojadoimovel-backup.conf
+
+# Remote do rclone para onde vão as cópias: o remote "crypt" criado no `rclone config`.
+# Deixe vazio para guardar o backup só na VPS (não recomendado).
+RCLONE_REMOTE="lojadoimovel-backup:"
+
+# Pasta dos dumps na VPS e por quantos dias guardar.
+BACKUP_DIR="/var/backups/lojadoimovel"
+KEEP_DAYS=7
+
+# Por quantos dias guardar os dumps no armazenamento externo.
+REMOTE_KEEP_DAYS=30
+
+# URL de ping do healthchecks.io (opcional): avisa por e-mail se o backup não rodar.
+# Exemplo: HEALTHCHECK_URL="https://hc-ping.com/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+HEALTHCHECK_URL=""
