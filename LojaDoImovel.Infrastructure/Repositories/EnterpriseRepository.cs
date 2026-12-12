@@ -38,34 +38,32 @@ public class EnterpriseRepository : IEnterpriseRepository
 
     public async Task<Enterprise?> UpdateEnterpriseAsync(Enterprise enterprise)
     {
-        var exists = await _context.Enterprises.FirstOrDefaultAsync(a => a.Id == enterprise.Id);
+        var affectedRows = await _context.Enterprises
+            .Where(a => a.Id == enterprise.Id)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(a => a.Name, enterprise.Name)
+                .SetProperty(a => a.Slug, enterprise.Slug)
+                .SetProperty(a => a.Neighborhood, enterprise.Neighborhood)
+                .SetProperty(a => a.City, enterprise.City)
+                .SetProperty(a => a.State, enterprise.State));
 
-        if (exists == null)
+        if (affectedRows == 0)
             return null;
-
-        _ = await _context.Enterprises.ExecuteUpdateAsync(setters => setters
-            .SetProperty(a => a.Name, enterprise.Name)
-            .SetProperty(a => a.Slug, enterprise.Slug)
-            .SetProperty(a => a.Neighborhood, enterprise.Neighborhood)
-            .SetProperty(a => a.City, enterprise.City)
-            .SetProperty(a => a.State, enterprise.State));
-
-        await _context.SaveChangesAsync();
 
         return enterprise;
     }
 
     public async Task<Enterprise?> UnactivateEnterpriseAsync(Enterprise enterprise)
     {
-        var exists = await _context.Enterprises.FirstOrDefaultAsync(a => a.Id == enterprise.Id);
+        var affectedRows = await _context.Enterprises
+            .Where(a => a.Id == enterprise.Id)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(a => a.IsActive, false));
 
-        if (exists == null)
+        if (affectedRows == 0)
             return null;
 
-        _ = await _context.Enterprises.ExecuteUpdateAsync(setters => setters
-            .SetProperty(a => a.IsActive, enterprise.IsActive));
-
-        await _context.SaveChangesAsync();
+        enterprise.IsActive = false;
 
         return enterprise;
     }
