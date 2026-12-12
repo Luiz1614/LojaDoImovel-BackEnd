@@ -8,6 +8,8 @@
 
   <ItemGroup>
     <PackageReference Include="MailKit" Version="4.17.0" />
+    <!-- Fixa a versão corrigida: MailKit/MimeKit 4.17.0 puxa o 10.0.0, que é vulnerável -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
   </ItemGroup>
 
 </Project>

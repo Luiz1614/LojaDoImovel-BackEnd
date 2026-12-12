@@ -162,3 +162,7 @@ Por padrão, a API aceita requisições de `http://localhost:3000`. Para alterar
 ```bash
 dotnet test LojaDoImovel.Tests
 ```
+
+## Backup
+
+O banco e as imagens enviadas têm backup diário automático na VPS, com cópia criptografada fora do servidor. Configuração e restauração estão em [scripts/README.md](scripts/README.md).
