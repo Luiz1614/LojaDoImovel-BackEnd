@@ -101,21 +101,25 @@ public class EnterpriseService : IEnterpriseService
         return updated.Adapt<EnterpriseDto>();
     }
 
-    public async Task<EnterpriseDto> UnactivateEnterpriseAsycn(UpdateEnterpriseDto updateEnterpriseDto)
+    public async Task<bool> UpdateEnterpriseStatusAsync(int idEnterprise, bool isActive)
     {
-        _logger.LogInformation("Desativando empreendimento {IdEnterprise}.", updateEnterpriseDto.Id);
+        _logger.LogInformation("Alterando status do empreendimento {IdEnterprise} para {IsActive}.", idEnterprise, isActive);
 
-        var enterprise = updateEnterpriseDto.Adapt<Enterprise>();
+        return await _enterpriseRepository.UpdateEnterpriseStatusAsync(idEnterprise, isActive);
+    }
 
-        var unactivated = await _enterpriseRepository.UnactivateEnterpriseAsync(enterprise);
+    public async Task<List<EnterpriseDto>> GetAllUnactivatedEnterprisesAsync()
+    {
+        _logger.LogInformation("Buscando todos os empreendimentos desativados.");
 
-        if (unactivated == null)
+        var enterprises = await _enterpriseRepository.GetAllUnactivatedEnterprisesAsync();
+
+        if (enterprises == null || !enterprises.Any())
         {
-            _logger.LogWarning("Falha ao desativar empreendimento {IdEnterprise}.", updateEnterpriseDto.Id);
-            return null;
+            _logger.LogWarning("Nenhum empreendimento desativado encontrado.");
+            return new List<EnterpriseDto>();
         }
 
-        _logger.LogInformation("Empreendimento {IdEnterprise} desativado com sucesso.", updateEnterpriseDto.Id);
-        return unactivated.Adapt<EnterpriseDto>();
+        return enterprises.Adapt<List<EnterpriseDto>>();
     }
 }

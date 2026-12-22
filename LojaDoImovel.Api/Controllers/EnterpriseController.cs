@@ -45,10 +45,9 @@ public class EnterpriseController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves all enterprise records.
+    /// Retrieves all active enterprises.
     /// </summary>
-    /// <returns>An <see cref="IActionResult"/> containing the list of all enterprises if found; otherwise, a response with
-    /// status code 404 (Not Found) if no enterprises exist.</returns>
+    /// <returns>A 200 OK response containing the list of active enterprises. The list is empty if there are none.</returns>
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -135,28 +134,38 @@ public class EnterpriseController : ControllerBase
     }
 
     /// <summary>
-    /// Deactivates an enterprise based on the provided update information.
+    /// Activates or deactivates the specified enterprise.
     /// </summary>
-    /// <param name="updateEnterpriseDto">An object containing the data required to identify and update the enterprise to be deactivated. Cannot be null.</param>
-    /// <returns>A status code indicating the result of the operation. Returns 204 (No Content) if the enterprise was
-    /// successfully deactivated; returns 400 (Bad Request) if the operation could not be completed due to invalid
-    /// input.</returns>
-    [HttpPut("unactivate")]
+    /// <remarks>This action requires the caller to be authorized with the 'userapproved' role.</remarks>
+    /// <param name="idEnterprise">The unique identifier of the enterprise whose status will be changed.</param>
+    /// <param name="dto">An object containing the desired status: true to activate the enterprise, false to deactivate it. Cannot be null.</param>
+    /// <returns>A 204 No Content response if the status was updated; a 400 Bad Request response if the request body is
+    /// invalid; otherwise, a 404 Not Found response if no enterprise exists with the specified identifier.</returns>
+    [HttpPatch("{idEnterprise:int}/status")]
     [Authorize(Roles = "userapproved")]
-    public async Task<IActionResult> Unactivate(UpdateEnterpriseDto updateEnterpriseDto)
+    public async Task<IActionResult> UpdateStatus(int idEnterprise, UpdateEnterpriseStatusDto dto)
     {
-        _logger.LogInformation("Requisição para desativar empreendimento {IdEnterprise} recebida.", updateEnterpriseDto.Id);
+        var updated = await _enterpriseService.UpdateEnterpriseStatusAsync(idEnterprise, dto.IsActive);
 
-        var result = await _enterpriseService.UnactivateEnterpriseAsycn(updateEnterpriseDto);
+        if (!updated)
+            return NotFound("Nenhum empreendimento encontrado.");
 
-        if (result == null)
-        {
-            _logger.LogWarning("Falha ao desativar empreendimento {IdEnterprise}. Dados inválidos ou operação não permitida.", updateEnterpriseDto.Id);
-            return StatusCode((int)HttpStatusCode.BadRequest, "Não foi possível desativar o empreendimento. Verifique os dados enviados.");
-        }
+        return NoContent();
+    }
 
-        _logger.LogInformation("Empreendimento {IdEnterprise} desativado com sucesso.", updateEnterpriseDto.Id);
-        return StatusCode((int)HttpStatusCode.NoContent, "Empreendimento desativado com sucesso!");
+    /// <summary>
+    /// Retrieves all deactivated enterprises.
+    /// </summary>
+    /// <remarks>This action requires the caller to be authorized with the 'userapproved' role.</remarks>
+    /// <returns>A 200 OK response containing the list of deactivated enterprises. The list is empty if there are none.</returns>
+    [HttpGet("unactivated")]
+    [Authorize(Roles = "userapproved")]
+    public async Task<IActionResult> GetUnactivatedEnterprises()
+    {
+        _logger.LogInformation("Requisição para buscar empreendimentos desativados recebida.");
+
+        var enterprises = await _enterpriseService.GetAllUnactivatedEnterprisesAsync();
+        return Ok(enterprises);
     }
 }
 

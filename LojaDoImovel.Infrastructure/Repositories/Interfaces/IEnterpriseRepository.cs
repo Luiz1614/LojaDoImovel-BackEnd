@@ -6,7 +6,8 @@
         Task<IEnumerable<Enterprise>> GetAllEnterprisesAsync();
         Task<Enterprise?> GetEnterpriseByIdAsync(int idEnterprise);
         Task<Enterprise?> GetEnterpriseByNameAsync(string name);
-        Task<Enterprise?> UnactivateEnterpriseAsync(Enterprise enterprise);
+        Task<bool> UpdateEnterpriseStatusAsync(int idEnterprise, bool isActive);
         Task<Enterprise?> UpdateEnterpriseAsync(Enterprise enterprise);
+        Task<List<Enterprise>> GetAllUnactivatedEnterprisesAsync();
     }
 }

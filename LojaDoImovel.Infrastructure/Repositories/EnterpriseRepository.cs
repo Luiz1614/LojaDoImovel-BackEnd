@@ -53,18 +53,18 @@ public class EnterpriseRepository : IEnterpriseRepository
         return enterprise;
     }
 
-    public async Task<Enterprise?> UnactivateEnterpriseAsync(Enterprise enterprise)
+    public async Task<bool> UpdateEnterpriseStatusAsync(int idEnterprise, bool isActive)
     {
         var affectedRows = await _context.Enterprises
-            .Where(a => a.Id == enterprise.Id)
+            .Where(a => a.Id == idEnterprise)
             .ExecuteUpdateAsync(setters => setters
-                .SetProperty(a => a.IsActive, false));
+                .SetProperty(a => a.IsActive, isActive));
 
-        if (affectedRows == 0)
-            return null;
+        return affectedRows > 0;
+    }
 
-        enterprise.IsActive = false;
-
-        return enterprise;
+    public async Task<List<Enterprise>> GetAllUnactivatedEnterprisesAsync()
+    {
+        return await _context.Enterprises.Where(a => a.IsActive == false).AsNoTracking().ToListAsync();
     }
 }

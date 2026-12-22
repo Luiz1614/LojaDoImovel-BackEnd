@@ -116,14 +116,15 @@ A API estará disponível em `https://localhost:7294`. O Swagger estará acessí
 
 ### Empreendimentos — `/api/enterprise`
 
-| Método | Rota           | Autorização | Descrição                         |
-|--------|----------------|-------------|-----------------------------------|
-| POST   | `/`            | Público     | Cria novo empreendimento          |
-| GET    | `/`            | Público     | Lista todos os empreendimentos    |
-| GET    | `/id`          | Público     | Busca por ID                      |
-| GET    | `/name`        | Público     | Busca por nome                    |
-| PUT    | `/`            | Público     | Atualiza empreendimento           |
-| PUT    | `/unactivate`  | Público     | Desativa empreendimento           |
+| Método | Rota                       | Autorização    | Descrição                           |
+|--------|----------------------------|----------------|-------------------------------------|
+| POST   | `/`                        | `userapproved` | Cria novo empreendimento            |
+| GET    | `/`                        | Público        | Lista os empreendimentos ativos     |
+| GET    | `/id`                      | Público        | Busca por ID                        |
+| GET    | `/name`                    | Público        | Busca por nome                      |
+| PUT    | `/`                        | `userapproved` | Atualiza empreendimento             |
+| GET    | `/unactivated`             | `userapproved` | Lista os empreendimentos desativados |
+| PATCH  | `/{idEnterprise}/status`   | `userapproved` | Ativa ou desativa empreendimento    |
 
 ### Imóveis — `/api/property`
 

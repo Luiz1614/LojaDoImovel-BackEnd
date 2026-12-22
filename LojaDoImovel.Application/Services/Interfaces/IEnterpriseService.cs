@@ -8,7 +8,8 @@ namespace LojaDoImovel.Application.Services.Interfaces
         Task<IEnumerable<EnterpriseDto>> GetAllEnterpriseAsync();
         Task<EnterpriseDto> GetEnterpriseByIdAsync(int idEnterprise);
         Task<EnterpriseDto> GetEnterpriseByNameAsync(string name);
-        Task<EnterpriseDto> UnactivateEnterpriseAsycn(UpdateEnterpriseDto updateEnterpriseDto);
+        Task<bool> UpdateEnterpriseStatusAsync(int idEnterprise, bool isActive);
         Task<EnterpriseDto> UpdateEnterpriseAsync(UpdateEnterpriseDto updateEnterpriseDto);
+        Task<List<EnterpriseDto>> GetAllUnactivatedEnterprisesAsync();
     }
 }
