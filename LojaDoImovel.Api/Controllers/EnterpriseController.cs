@@ -1,5 +1,6 @@
 ﻿using LojaDoImovel.Application.Services.Interfaces;
 using LojaDoImovel.Contracts.DTOs.Enterprise;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 
@@ -26,6 +27,7 @@ public class EnterpriseController : ControllerBase
     /// outcome of the creation request: returns a 201 Created status if successful, or a 400 Bad Request status if the
     /// input data is invalid.</returns>
     [HttpPost]
+    [Authorize(Roles = "userapproved")]
     public async Task<IActionResult> Post(CreateEnterpriseDto createEnterpriseDto)
     {
         _logger.LogInformation("Requisição para adicionar empreendimento recebida.");
@@ -115,6 +117,7 @@ public class EnterpriseController : ControllerBase
     /// <returns>A status code indicating the result of the update operation. Returns 204 (No Content) if the update is
     /// successful; otherwise, returns 400 (Bad Request) if the update could not be performed due to invalid data.</returns>
     [HttpPut]
+    [Authorize(Roles = "userapproved")]
     public async Task<IActionResult> Put(UpdateEnterpriseDto updateEnterpriseDto)
     {
         _logger.LogInformation("Requisição para atualizar empreendimento {IdEnterprise} recebida.", updateEnterpriseDto.Id);
@@ -139,6 +142,7 @@ public class EnterpriseController : ControllerBase
     /// successfully deactivated; returns 400 (Bad Request) if the operation could not be completed due to invalid
     /// input.</returns>
     [HttpPut("unactivate")]
+    [Authorize(Roles = "userapproved")]
     public async Task<IActionResult> Unactivate(UpdateEnterpriseDto updateEnterpriseDto)
     {
         _logger.LogInformation("Requisição para desativar empreendimento {IdEnterprise} recebida.", updateEnterpriseDto.Id);
