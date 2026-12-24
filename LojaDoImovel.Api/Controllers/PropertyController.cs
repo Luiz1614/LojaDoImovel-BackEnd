@@ -162,7 +162,7 @@ public class PropertyController : ControllerBase
             return StatusCode((int)HttpStatusCode.NotFound, "Nenhum imóvel encontrado.");
         }
 
-        _logger.LogInformation("Imóvel {IdProperty} deletado com sucesso.", idProperty);
+        _logger.LogInformation("Imóvel {IdProperty} deletado com sucesso pelo usuário {Username}.", idProperty, User.Identity.Name);
         return StatusCode((int)HttpStatusCode.NoContent, "Imóvel deletado com sucesso!");
     }
 }
