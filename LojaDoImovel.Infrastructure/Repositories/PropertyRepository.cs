@@ -92,13 +92,9 @@ public class PropertyRepository : IPropertyRepository
 
             if (toDelete.Any())
             {
-                var wwwroot = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
                 foreach (var img in toDelete)
-                {
-                    var filePath = Path.Combine(wwwroot, img.ImagePath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-                    if (File.Exists(filePath))
-                        File.Delete(filePath);
-                }
+                    await DeleteImageFileAsync(img.ImagePath, property.Id);
+
                 _context.PropertyImages.RemoveRange(toDelete);
             }
 
@@ -129,21 +125,31 @@ public class PropertyRepository : IPropertyRepository
         if (property is null)
             return false;
 
-        if(property.Images != null && property.Images.Any())
+        if (property.Images != null)
         {
-            var wwwroot = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
-
             foreach (var image in property.Images)
-            {
-                var filePath = Path.Combine(wwwroot, image.ImagePath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-                if (File.Exists(filePath))
-                    File.Delete(filePath);
-            }
+                await DeleteImageFileAsync(image.ImagePath, idProperty);
         }
 
         await _context.Properties.Where(a => a.Id == idProperty).ExecuteDeleteAsync();
         await _context.SaveChangesAsync();
 
         return true;
+    }
+
+    private async Task DeleteImageFileAsync(string imagePath, int propertyId)
+    {
+        var wwwroot = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+        var uploads = Path.GetFullPath(Path.Combine(wwwroot, "uploads")) + Path.DirectorySeparatorChar;
+        var filePath = Path.GetFullPath(Path.Combine(wwwroot, imagePath.TrimStart('/')));
+
+        if (!filePath.StartsWith(uploads, StringComparison.Ordinal))
+            return;
+
+        var usedByAnotherProperty = await _context.PropertyImages
+            .AnyAsync(i => i.ImagePath == imagePath && i.PropertyId != propertyId);
+
+        if (!usedByAnotherProperty && File.Exists(filePath))
+            File.Delete(filePath);
     }
 }
